@@ -1,0 +1,23 @@
+# Pulse roadmap
+
+Pulse supports both directions on short-duration crypto event contracts, from under five minutes through an hour. Keep Overview, exchange filters, search, watchlist, historical prices, volume, sparklines and 15-minute alerts intact throughout.
+
+## Phase 1 — Faster spot monitoring
+
+Add Momentum alongside Overview. Stream Coinbase and Kraken trades on majors and prioritized stars. Rank moves over 1, 3, 5, 15, 30 and 60 minutes. Label snapshot fallback and stale data. Provide opt-in Android and desktop notifications during visible scans.
+
+## Phase 2 — Prediction contracts
+
+Start with Kalshi listings, executable Yes and No quotes, contract depth, time to close, price to beat, and verified benchmark access. Identify the actual trading venue before computing executable prices and fees. Match the settlement rule for each contract. Only display a final-minute tracker for applicable contracts with a validated feed. Show missing data explicitly. Investigate unattended Web Push with server-side monitoring and deduplication. Defer Telegram.
+
+## Phase 3 — Signal quality
+
+Separate Early and Confirmed views. Rank both directions with transparent contributions. Prioritize majors, allowing smaller assets when spot volume and contract liquidity meet configurable thresholds. Treat scores as descriptive until validated.
+
+## Phase 4 — Validation
+
+Timestamp inputs, alerts, quotes and outcomes. Paper trade both early exits and settlements with spread, fees, slippage and latency. Evaluate out-of-sample performance, sample size, drawdowns and calibration by horizon and regime.
+
+## Phase 5 — Net value
+
+Compare validated estimates with executable quotes after costs. Separate early-exit and hold-to-settlement scenarios. Suppress estimates when history or current depth is insufficient.

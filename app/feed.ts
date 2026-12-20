@@ -14,7 +14,7 @@ export function calc(raw:number[][],k:boolean,day:number[],now:number){
  const sum=(m:number)=>a.reduce((n,x)=>n+(x[0]>=end-m*60?x[2]:0),0)
  const prior=a.reduce((n,x)=>n+(x[0]>=end-4500&&x[0]<end-900?x[2]:0),0)
  const relative=a[0][0]<=end-4500&&prior>0?sum(15)*4/prior:null
- return {relative,price,ago,change:100*(price/ago-1),today:day[0]?100*(price/day[0]-1):null,vol:day[1]??null,hour:sum(60),quarter:sum(15),time:end*1000,trend:Array.from({length:16},(_,i)=>close(end-900+i*60)??ago)}
+ return {history:a.filter(x=>x[0]>=end-3900).map(x=>[(x[0]+60)*1000,x[1]]),relative,price,ago,change:100*(price/ago-1),today:day[0]?100*(price/day[0]-1):null,vol:day[1]??null,hour:sum(60),quarter:sum(15),time:end*1000,trend:Array.from({length:16},(_,i)=>close(end-900+i*60)??ago)}
 }
 
 export function tier(change:number,min:number,side:string){

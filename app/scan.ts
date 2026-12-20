@@ -44,7 +44,7 @@ export async function scan(v:string,active:()=>boolean,priority:(s:string)=>numb
  if(document.hidden){await new Promise(r=>setTimeout(r,1500));continue}
  queue.sort((a,b)=>score(b.s)-score(a.s))
  const now=Date.now()
- const fav=now>=next?pairs.filter(p=>priority(p.s)>=5000&&now-(checked.get(p.id)??now)>=60000).sort((a,b)=>checked.get(a.id)!-checked.get(b.id)!)[0]:undefined
+ const fav=now>=next?pairs.filter(p=>(priority(p.s)>=5000||order.slice(0,8).includes(p.s))&&now-(checked.get(p.id)??now)>=60000).sort((a,b)=>checked.get(a.id)!-checked.get(b.id)!)[0]:undefined
  if(fav)next=now+2500
  const {id,s}=fav||queue.shift()!
  checked.set(id,now)

@@ -1,6 +1,7 @@
 'use client'
 import {useState,useEffect,useRef} from 'react'
 import {Bell,X} from 'lucide-react'
+import {notify} from './notify'
 import {tier,crossed} from './feed'
 import type {Row} from './scan'
 
@@ -10,16 +11,29 @@ type Entry={received:number}&Pick<Row,'s'|'v'|'change'|'time'|'relative'>
 export function useAlerts(rows:Record<string,Row>,stars:string[],select:(r:Entry)=>void){
  const [cfg,set]=useState(defaults),[open,show]=useState(false),[ready,init]=useState(false)
  const [log,update]=useState<Entry[]>([]),[seen,read]=useState(0)
+ const [enabled,enable]=useState(false),[note,notice]=useState('')
+ const sent=useRef(new Set<string>())
+ async function toggleNotifications(){
+  if(enabled){enable(false);notice('');return}
+  try{
+   if(!('Notification' in window))throw Error()
+   const permission=await Notification.requestPermission()
+   if(permission!=='granted'){notice('Allow notifications in your browser’s site settings to continue.');return}
+   await notify('Pulse alerts enabled','Notifications run while Pulse is open and scanning.','pulse-test')
+   enable(true);notice('')
+  }catch{notice('Notifications unavailable here. Try opening Pulse directly in Chrome.')}
+ }
  const last=useRef(new Map<string,{time:number,level:number}>())
  useEffect(()=>{
-  try{set({...defaults,...JSON.parse(localStorage.pulseConfig||'{}')})
+  try{enable(localStorage.pulseNotify==='on'&&'Notification' in window&&Notification.permission==='granted')
+  set({...defaults,...JSON.parse(localStorage.pulseConfig||'{}')})
   update(JSON.parse(localStorage.pulseHistory||'[]'));read(Number(localStorage.pulseRead||0))}catch{}
   init(true)
  },[])
  useEffect(()=>{
   if(!ready)return
-  try{localStorage.pulseConfig=JSON.stringify(cfg);localStorage.pulseHistory=JSON.stringify(log);localStorage.pulseRead=String(seen)}catch{}
- },[ready,cfg,log,seen])
+  try{localStorage.pulseNotify=enabled?'on':'off';localStorage.pulseConfig=JSON.stringify(cfg);localStorage.pulseHistory=JSON.stringify(log);localStorage.pulseRead=String(seen)}catch{}
+ },[ready,cfg,log,seen,enabled])
  useEffect(()=>{
   if(!ready)return
   const hits:Entry[]=[]
@@ -30,8 +44,14 @@ export function useAlerts(rows:Record<string,Row>,stars:string[],select:(r:Entry
    last.current.set(key,{time,level})
    if(crossed(prev?.level||0,level))hits.push({s,v,time,change,relative,received:Date.now()})
   }
+  if(enabled)for(const h of hits){
+   const tag=h.v+h.s+h.time
+   if(sent.current.has(tag)||log.some(o=>o.time===h.time&&o.s===h.s&&o.v===h.v))continue
+   sent.current.add(tag)
+   notify(h.s+' '+(h.change>0?'+':'')+h.change.toFixed(2)+'% in 15m',(h.v==='C'?'Coinbase':'Kraken')+(h.relative===null?'':' · '+h.relative.toFixed(2)+'× volume'),tag).catch(()=>{enable(false);notice('Notification delivery failed. Check site permissions.')})
+  }
   if(hits.length)update(old=>[...hits.filter(h=>!old.some(o=>o.time===h.time&&o.s===h.s&&o.v===h.v)),...old].slice(0,100))
- },[rows,ready,cfg,stars])
+ },[rows,ready,cfg,stars,enabled,log])
  const unread=log.filter(h=>h.received>seen).length
  function close(){show(false);read(Date.now())}
  function patch(change:Partial<Config>){last.current.clear();set({...cfg,...change})}
@@ -50,6 +70,8 @@ export function useAlerts(rows:Record<string,Row>,stars:string[],select:(r:Entry
  {options('Volume spike',[1.5,2,3,5],cfg.multiple,multiple=>patch({multiple}),'×')}
  <label><input type="checkbox" checked={cfg.confirm} onChange={e=>patch({confirm:e.target.checked})}/>Require a volume spike for alerts</label>
  <p>Volume compares the last 15 minutes with the average of the four preceding 15-minute periods. Changing settings rechecks fresh matches.</p>
+ <button className="unit" onClick={toggleNotifications}><Bell size={16}/>{enabled?'Disable browser notifications':'Enable browser notifications'}</button>
+ <p>{note||'Optional Android and desktop alerts while Pulse is visible. Enabling sends a test notification.'}</p>
  <h3>Recent alerts <button onClick={()=>update([])}>Clear</button></h3>
  {!log.length&&<p>No matches yet. Up to 100 alerts are saved on this device.</p>}
  {log.map(h=><button className="hit" key={h.v+h.s+h.time} onClick={()=>{select(h);close()}}>{message(h)}<em>{h.v==='C'?'Coinbase':'Kraken'} · {new Date(h.time).toLocaleString([],{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})}</em></button>)}
