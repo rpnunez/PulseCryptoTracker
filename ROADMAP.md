@@ -27,3 +27,7 @@ Compare validated estimates with executable quotes after costs. Separate early-e
 The Predictions view implements read-only Kalshi discovery, countdowns, terms and order books. See [market verification](docs/PHASE-2.md) and [Android notification readiness](docs/NOTIFICATIONS.md). The authenticated benchmark and live final-minute estimate remain pending [#4](https://github.com/rpnunez/PulseCryptoTracker/issues/4). Track hosted and Android checks in [#5](https://github.com/rpnunez/PulseCryptoTracker/issues/5).
 
 [All implementation issues](https://github.com/rpnunez/PulseCryptoTracker/issues?q=is%3Aissue) cover Phase 2 (#1–6), Phase 3 (#7–9), Phase 4 (#10–12) and Phase 5 (#13–15).
+
+## Overview and Phase 3
+
+[Refresh and signal controls](docs/UPDATES.md) document the Overview configuration, row order, experimental scores, signal filters and independent liquidity checks. Keep the contract-depth display under hosted review. Validate thresholds and weights against held-out observations before making predictive claims.
