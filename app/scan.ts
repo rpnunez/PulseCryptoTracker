@@ -4,20 +4,22 @@ export const names:Record<string,string>={...rh,POL:'Polygon',APT:'Aptos',ICP:'I
 export type Row=NonNullable<ReturnType<typeof calc>>&{s:string,v:string}
 const order='BTC ETH SOL XRP DOGE ADA AVAX LINK PEPE SHIB HYPE SUI LTC BCH BONK XLM DOT AAVE WIF NEAR'.split(' ')
 let direct=new Set<string>()
-async function get(key:string){
+async function request(key:string,onResponse?:()=>void,force=false){
  for(const link of direct.has(key[0])?[url(key),'/api/market?q='+key]:['/api/market?q='+key,url(key)]){
  try{
- const r=await fetch(link,{signal:AbortSignal.timeout(9500)})
+ const r=await fetch(link,{cache:force?'no-store':'default',signal:AbortSignal.timeout(9500)})
  if(!r.ok)continue
  const d:any=await r.json()
  if(d.error?.length)continue
+ onResponse?.()
  if(link.startsWith('http'))direct.add(key[0])
  return d
  }catch{}
  }
  throw Error()
 }
-export async function scan(v:string,active:()=>boolean,priority:(s:string)=>number,send:(row:Row)=>void,status:(msg:string)=>void){
+export async function scan(v:string,active:()=>boolean,priority:(s:string)=>number,send:(row:Row)=>void,status:(msg:string)=>void,onResponse:()=>void,force:boolean,priorityChecks:()=>boolean){
+ const get=(key:string)=>request(key,()=>{if(active())onResponse()},force)
  const k=v==='K'
  let pairs:{s:string,id:string}[]=[]
  let tick:any={},stamp=Date.now()
@@ -44,7 +46,7 @@ export async function scan(v:string,active:()=>boolean,priority:(s:string)=>numb
  if(document.hidden){await new Promise(r=>setTimeout(r,1500));continue}
  queue.sort((a,b)=>score(b.s)-score(a.s))
  const now=Date.now()
- const fav=now>=next?pairs.filter(p=>(priority(p.s)>=5000||order.slice(0,8).includes(p.s))&&now-(checked.get(p.id)??now)>=60000).sort((a,b)=>checked.get(a.id)!-checked.get(b.id)!)[0]:undefined
+ const fav=priorityChecks()&&now>=next?pairs.filter(p=>(priority(p.s)>=5000||order.slice(0,8).includes(p.s))&&now-(checked.get(p.id)??now)>=60000).sort((a,b)=>checked.get(a.id)!-checked.get(b.id)!)[0]:undefined
  if(fav)next=now+2500
  const {id,s}=fav||queue.shift()!
  checked.set(id,now)
@@ -73,5 +75,5 @@ export async function scan(v:string,active:()=>boolean,priority:(s:string)=>numb
 }
 
 export async function loadNames(){
- try{for(const item of await get('C:ALL:names'))if(item.name&&!names[item.id])names[item.id]=item.name}catch{}
+ try{for(const item of await request('C:ALL:names'))if(item.name&&!names[item.id])names[item.id]=item.name}catch{}
 }
