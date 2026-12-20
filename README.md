@@ -40,8 +40,9 @@ For manual QA, compare both venues, reverse each time column, switch back to Ove
 | c257f0b | Original scanner | Source in bundle |
 | 309257d | Alerts and relative volume | [alerts.tar.gz](artifacts/alerts.tar.gz) |
 | 97b12ad | Phase 1 streaming and browser notifications | [phase1.tar.gz](artifacts/phase1.tar.gz) |
+| a66d047 | Phase 2 Kalshi dashboard | [phase2.tar.gz](artifacts/phase2.tar.gz) |
 
-The [Git bundle](artifacts/pulse-sites.bundle) retains the original three commit IDs. GitHub has separate descriptive commits with matching source trees. The archives contain compiled builds and their hosting manifests. Verify and restore the archived source from the repository root with Git and GNU coreutils.
+The [Git bundle](artifacts/pulse-sites.bundle) retains the original four commit IDs. GitHub has separate descriptive commits with matching source trees. The archives contain compiled builds and their hosting manifests. Verify and restore the archived source from the repository root with Git and GNU coreutils.
 
 ```sh
 (cd artifacts && sha256sum -c SHA256SUMS)
