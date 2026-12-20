@@ -1,0 +1,67 @@
+'use client'
+import {useEffect,useRef,useState} from 'react'
+import {Activity,Star,Search,RefreshCw,Info,ChevronDown,ChevronUp,X,ChartNoAxesColumn,Clock3} from 'lucide-react'
+import {loadNames,names,scan,type Row} from './scan'
+import rh from './rh.json'
+const venues=['All markets','Robinhood','Kraken','Coinbase']
+const cols=['Coin','Last price','15m ago','15m change','Today','Vol today','Vol 1h','Vol 15m']
+const keys=['s','price','ago','change','today','vol','hour','quarter'] as const
+const colors:Record<string,string>={BTC:'#f7931a',ETH:'#627eea',SOL:'#151725',XRP:'#343945',AVAX:'#ed4345',LINK:'#3156dd',DOGE:'#b5993d',PEPE:'#4b9a52',ADA:'#2365cb',SUI:'#549fe3',BONK:'#fb7d27',SHIB:'#ea4928'}
+function Coin({s}:{s:string}){
+ return <span className="icon" style={{background:colors[s]||'hsl('+s.charCodeAt(0)*17+' 46% 43%)'}}>{s==='SOL'?<b/>:({BTC:'₿',ETH:'♦',XRP:'ⓧ',DOGE:'Ð',LINK:'⬡',AVAX:'▲'} as any)[s]||s.slice(0,2)}</span>
+}
+const price=(n:number)=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:n>=100?2:Math.max(2,4-Math.floor(Math.log10(n)))})
+function pct(n:number|null,pill=false){return n===null?'—':<span className={(pill?'pill ':'')+(n>0?'green':n<0?'red':'')}>{n>0?'+':''}{n.toFixed(2)}%</span>}
+function chart(r:Row){
+ const a=r.trend,min=Math.min(...a),max=Math.max(...a)
+ const line=a.map((v,i)=>i*10+','+(max===min?36:65-58*(v-min)/(max-min))).join(' ')
+ return <svg className="chart" viewBox="0 0 150 82" preserveAspectRatio="none" style={{color:r.change>=0?'var(--mint)':'var(--red)'}}><defs><linearGradient id={'g'+r.s} x1="0" x2="0" y1="0" y2="1"><stop stopColor="currentColor" stopOpacity=".28"/><stop offset="1" stopColor="currentColor" stopOpacity="0"/></linearGradient></defs><polygon points={'0,82 '+line+' 150,82'} fill={'url(#g'+r.s+')'}/><polyline points={line} stroke="currentColor" strokeWidth="2" strokeLinejoin="round" fill="none"/></svg>
+}
+const source=(r:Row)=>r.v==='K'?'Kraken':'Coinbase'
+export default function Page(){
+ const [rows,set]=useState<Record<string,Row>>({}),[q,search]=useState(''),[tab,choose]=useState(0),[watch,toggle]=useState(false),[stars,save]=useState<string[]>([]),[up,gain]=useState(false),[usd,unit]=useState(true),[col,sort]=useState(3),[desc,dir]=useState(true),[info,show]=useState(false),[cycle,reload]=useState(0),[now,tick]=useState(0),[state,status]=useState<Record<string,string>>({})
+ const focus=useRef<(s:string)=>number>(()=>0)
+ focus.current=s=>q&&matches(s)?10000:stars.includes(s)?5000:tab===1&&s in rh?2000:0
+ useEffect(()=>{try{save(JSON.parse(localStorage.pulseStars||'[]'))}catch{}tick(Date.now());const t=setInterval(()=>tick(Date.now()),5000);return()=>clearInterval(t)},[])
+ useEffect(()=>{
+ let active=true
+ loadNames()
+ status({})
+ for(const v of ['C','K']){
+ const run=async()=>{await scan(v,()=>active,s=>focus.current(s),r=>set(old=>({...old,[v+r.s]:r})),m=>status(old=>({...old,[v]:m})))
+ if(active)setTimeout(()=>{if(active)run()},30000)}
+ run()
+ }
+ return()=>{active=false}
+ },[cycle])
+ function matches(s:string){return (s+' '+(names[s]||'')).toLowerCase().includes(q.trim().toLowerCase())}
+ const live=Object.values(rows).filter(r=>now-r.time<600000)
+ const unavailable=!live.length&&['K','C'].every(v=>state[v]&& !state[v].includes('/'))
+ 
+ const all=live
+ const filtered=all.filter(r=>(tab===0||(tab===1?r.s in rh:source(r)===venues[tab]))&&(!watch||stars.includes(r.s))&&matches(r.s))
+ const unique=new Map<string,Row>()
+ for(const r of filtered){const old=unique.get(r.s);if(!old||r.time>old.time||r.time===old.time&&r.hour>old.hour)unique.set(r.s,r)}
+ const list=[...unique.values()].filter(r=>!up||r.change>0).sort((a,b)=>b.change-a.change)
+ const leaders=list.slice(0,3)
+ const val=(r:Row,i:number)=>i>=5?(r[keys[i]] as number)*(usd?r.price:1):r[keys[i]]
+ const sorted=list.slice().sort((a,b)=>{const x=val(a,col),y=val(b,col);return x===null?1:y===null?-1:(desc?-1:1)*(x<y?-1:x>y?1:0)})
+ function star(s:string){const n=stars.includes(s)?stars.filter(x=>x!==s):[...stars,s];save(n);try{localStorage.pulseStars=JSON.stringify(n)}catch{}}
+ const progress='Coinbase '+(state.C||'connecting')+' · Kraken '+(state.K||'connecting')
+ return <><header><div className="wrap bar"><strong><Activity size={29} strokeWidth={2.8}/>Pulse</strong><nav><button className={!watch?'on':''} onClick={()=>toggle(false)}><ChartNoAxesColumn size={17}/>Markets</button><button className={watch?'on':''} onClick={()=>toggle(true)}><Star size={16}/>Watchlist</button></nav><div className="right"><small title={progress} className={unavailable?'warn':''}><i/>{unavailable?'Offline':live.length?'Scanning':'Connecting'}</small><button aria-label="Refresh markets" title="Restart scan" onClick={()=>{reload(cycle+1)}}><RefreshCw size={17}/></button><button aria-label="About the data" onClick={()=>show(true)}><Info size={18}/></button></div></div></header>
+ <main className="wrap"><section><div><h1>{watch?'Watchlist':'Market movers'}</h1><p>Top price changes over the last 15 minutes</p></div><label><Search size={18}/><input placeholder="Search coins" aria-label="Search coins" value={q} onChange={e=>search(e.target.value)}/>{q&&<button onClick={()=>search('')}><X size={16}/></button>}</label></section>
+ {unavailable&&<aside>No recent data available. <button onClick={()=>reload(cycle+1)}>Retry live data</button></aside>}
+ <div className="cards">{leaders.map(r=><article key={r.s}><div><div className="lead"><Coin s={r.s}/>{names[r.s]||r.s} <em>{r.s}</em></div><strong>{price(r.price)}</strong><div>{pct(r.change,true)} <em>15m</em></div></div>{chart(r)}</article>)}
+ {!all.length&&[0,1,2].map(x=><article className="empty" key={x}/>)}</div>
+ <section className="controls"><div className="tabs">{venues.map((v,i)=><button key={v} className={tab===i?'selected':''} onClick={()=>choose(i)}>{v}</button>)}</div><div className="opts"><button role="switch" aria-checked={up} onClick={()=>gain(!up)}><b className={up?'switch yes':'switch'}/>Gainers only</button><button className="unit" title="Switch volume units" onClick={()=>unit(!usd)}>Vol · {usd?'USD':'Coins'}</button></div></section>
+ <div className="panel"><div className="scroll"><table><thead><tr>{cols.map((c,i)=><th key={c}><button className={col===i?'green':''} onClick={()=>{sort(i);dir(col===i?!desc:i!==0)}}>{c}{col===i&&(desc?<ChevronDown size={16}/>:<ChevronUp size={16}/>)}</button></th>)}</tr></thead>
+ <tbody>{sorted.map(r=><tr key={r.s}><td><div className="coin"><button aria-label={'Watch '+r.s} aria-pressed={stars.includes(r.s)} onClick={()=>star(r.s)}><Star size={16} fill={stars.includes(r.s)?'#ffc959':'none'}/></button><Coin s={r.s}/><div>{names[r.s]||r.s}<em>{r.s} · {source(r)}{' · '+new Date(r.time).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</em></div></div></td><td>{price(r.price)}</td><td>{price(r.ago)}</td><td>{pct(r.change,true)}</td><td>{pct(r.today)}</td>{[5,6,7].map(i=><td key={i}>{i===5&&r.vol===null?'—':(usd?'$':'')+Number(val(r,i)).toLocaleString('en-US',{notation:'compact',maximumFractionDigits:2})}</td>)}</tr>)}</tbody></table></div>
+ {!sorted.length&&<center>{unavailable?'Waiting for exchange data':!all.length?'Connecting to USD markets…':watch&&!stars.length?'Star a coin in Markets to add it here.':'No matching coins in this scan.'} </center>}
+ <footer><span>{list.length} coins</span><span><Clock3 size={14}/>{progress}</span><button onClick={()=>show(true)}>Data notes</button></footer></div>
+ </main>
+ {info&&<div className="veil" onClick={()=>show(false)}><div role="dialog" aria-label="Data notes" onClick={e=>e.stopPropagation()}><button style={{float:'right'}} onClick={()=>show(false)}><X/></button><h2>Data notes</h2>
+ <p>USD spot markets scan progressively while this tab is open. Times are local. Each row uses the last trade through the displayed minute boundary and the last trade 15 minutes earlier. Charts show minute closes, carrying prices forward through gaps.</p>
+ <p>Today starts at midnight UTC. Daily volume comes from the exchange’s current day snapshot. Hour and 15m volume sum completed minutes. USD volume estimates use the last price. Switch to Coins for base units.</p>
+ <p>All markets uses the newest scan per symbol, breaking ties by hourly coin volume. Robinhood filters by its <a href="https://robinhood.com/us/en/support/articles/coin-availability/" target="_blank" rel="noreferrer">US list</a> from Dec 19, 2026. Quotes come from the exchange shown. Regional restrictions may apply.</p>
+ <p>Coverage is partial during scans. Missing data, markets without a recent trade or reference price, and scans older than 10 minutes are excluded. A dash means unavailable. Search prioritizes upcoming requests. Stars stay in this browser.</p></div></div>}</>
+}
