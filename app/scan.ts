@@ -37,11 +37,17 @@ export async function scan(v:string,active:()=>boolean,priority:(s:string)=>numb
  const update=()=>status(done===pairs.length?failed?failed+' failed':'Complete':done+' / '+pairs.length)
  update()
  const queue=pairs.slice()
+ const checked=new Map<string,number>()
+ let next=0
  async function run(){
  while(queue.length&&active()){
  if(document.hidden){await new Promise(r=>setTimeout(r,1500));continue}
  queue.sort((a,b)=>score(b.s)-score(a.s))
- const {id,s}=queue.shift()!
+ const now=Date.now()
+ const fav=now>=next?pairs.filter(p=>priority(p.s)>=5000&&now-(checked.get(p.id)??now)>=60000).sort((a,b)=>checked.get(a.id)!-checked.get(b.id)!)[0]:undefined
+ if(fav)next=now+2500
+ const {id,s}=fav||queue.shift()!
+ checked.set(id,now)
  try{
  const d=await get(v+':'+id+':min')
  const raw=k?Object.entries(d.result).find(([key])=>key!=='last')?.[1]:d
@@ -57,8 +63,8 @@ export async function scan(v:string,active:()=>boolean,priority:(s:string)=>numb
  }
  const data=calc(raw as number[][],k,day,Date.now())
  if(data&&active())send({...data,s,v})
- }catch{failed++}
- done++
+ }catch{if(!fav)failed++}
+ if(!fav)done++
  if(active())update()
  await new Promise(r=>setTimeout(r,k?580:550))
  }
