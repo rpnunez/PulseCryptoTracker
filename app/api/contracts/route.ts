@@ -1,7 +1,7 @@
 import {series,base,validTicker,contract,book,type Contract} from '../../contracts'
 const reply=(value:unknown,status=200)=>Response.json(value,{status,headers:{'Cache-Control':'no-store'}})
 async function read(url:string){
- const r=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(5500),headers:{Accept:'application/json'}})
+ const r=await fetch(url,{signal:AbortSignal.timeout(5500),headers:{Accept:'application/json'}})
  if(!r.ok)throw Error('Kalshi unavailable')
  const date=Date.parse(r.headers.get('date')||'')
  if(date&&Date.now()-date>15000)throw Error('Stale response')
