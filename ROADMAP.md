@@ -21,3 +21,9 @@ Timestamp inputs, alerts, quotes and outcomes. Paper trade both early exits and 
 ## Phase 5 — Net value
 
 Compare validated estimates with executable quotes after costs. Separate early-exit and hold-to-settlement scenarios. Suppress estimates when history or current depth is insufficient.
+
+## Phase 2 delivery notes
+
+The Predictions view implements read-only Kalshi discovery, countdowns, terms and order books. See [market verification](docs/PHASE-2.md) and [Android notification readiness](docs/NOTIFICATIONS.md). The authenticated benchmark and live final-minute estimate remain pending [#4](https://github.com/rpnunez/PulseCryptoTracker/issues/4). Track hosted and Android checks in [#5](https://github.com/rpnunez/PulseCryptoTracker/issues/5).
+
+[All implementation issues](https://github.com/rpnunez/PulseCryptoTracker/issues?q=is%3Aissue) cover Phase 2 (#1–6), Phase 3 (#7–9), Phase 4 (#10–12) and Phase 5 (#13–15).

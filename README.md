@@ -4,6 +4,8 @@ Pulse is a read-only USD crypto scanner for short-term price and volume changes.
 
 ## Use the dashboard
 
+- **Predictions** shows open Kalshi contracts, countdowns, targets, terms and five levels of Yes and No depth. See [Phase 2](docs/PHASE-2.md) for freshness limits and outstanding live checks. See [notification readiness](docs/NOTIFICATIONS.md) for Android.
+
 - **Overview** ranks 15-minute returns using completed one-minute candles. Sort by any column, filter by exchange, search, or star a coin. Robinhood is a US availability filter dated December 19, 2026. Coinbase and Kraken supply prices.
 - **Momentum** compares 1, 3, 5, 15, 30 and 60 minutes. Click the same window twice to rank declines first. The default group includes BTC, ETH, SOL, XRP, DOGE, ADA, AVAX and LINK. The WebSocket subscription also includes up to 12 additional starred symbols. All coins includes scanned markets.
 - **Alerts** tracks moves of 3%, 5% and 10% per exchange in either direction. Optional volume confirmation compares the latest 15 minutes with the average of the four preceding 15-minute intervals. Stars, settings and the last 100 alerts are local to the browser.
@@ -22,7 +24,7 @@ Spot moves are descriptive. Event contracts can use different benchmarks, averag
 Use Node.js 24 and npm. The unit suite needs no credentials or live market access.
 
 ```sh
-node --test tests/market.test.mjs
+node --test tests/*.test.mjs
 npm ci
 npm run dev
 ```
