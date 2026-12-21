@@ -35,3 +35,22 @@ The Predictions view implements read-only Kalshi discovery, countdowns, terms an
 ## Phase 4 recording
 
 [Signal history](docs/RECORDER.md) covers minute observations and settled Kalshi contracts. Replay and performance evaluation remain separate work.
+
+## Pulse Intelligence milestones
+
+Create these milestones manually. Existing parent issues keep their assignments until reviewed. The links below describe dependencies and intended grouping.
+
+| Milestone | Deliverable | Issues |
+|---|---|---|
+| Phase 4A — High-resolution history and CSV | Timestamped spot and Kalshi depth samples, gap reporting and filtered downloads | [#19](https://github.com/rpnunez/PulseCryptoTracker/issues/19), [#20](https://github.com/rpnunez/PulseCryptoTracker/issues/20) |
+| Phase 4B — Historical replay | Versioned replay with latency, costs, partial fills and settlement, with future information withheld | [#21](https://github.com/rpnunez/PulseCryptoTracker/issues/21), [#11](https://github.com/rpnunez/PulseCryptoTracker/issues/11) |
+| Phase 4C — Performance analytics | Held-out results, net P&L, drawdown, rejected setups, sample sizes and regime breakdowns | [#22](https://github.com/rpnunez/PulseCryptoTracker/issues/22), [#12](https://github.com/rpnunez/PulseCryptoTracker/issues/12) |
+| Phase 5A — Intelligence checks | Momentum, volume integrity, depth, pressure, venue confirmation, settlement distance, net value and risk | [#23](https://github.com/rpnunez/PulseCryptoTracker/issues/23) |
+| Phase 5B — Probability and net value | Calibrated estimates by direction and horizon, benchmark-aware and after costs | [#24](https://github.com/rpnunez/PulseCryptoTracker/issues/24), [#13](https://github.com/rpnunez/PulseCryptoTracker/issues/13), [#14](https://github.com/rpnunez/PulseCryptoTracker/issues/14) |
+| Phase 5C — Opportunities and alerts | Explainable Yes, No or Wait decisions, selectable profiles, notifications and release checks | [#25](https://github.com/rpnunez/PulseCryptoTracker/issues/25), [#15](https://github.com/rpnunez/PulseCryptoTracker/issues/15) |
+| Phase 6A — Strategy research | AI-assisted review of mistakes with reproducible candidate rules | [#26](https://github.com/rpnunez/PulseCryptoTracker/issues/26) |
+| Phase 6B — Strategy comparison | Shadow evaluation on unseen data, manual approval and rollback | [#27](https://github.com/rpnunez/PulseCryptoTracker/issues/27) |
+
+[Deferred Paper Trading](https://github.com/rpnunez/PulseCryptoTracker/issues/28) is a separate future feature. Simulate the orders Intelligence would submit using actual observed prices and virtual cash. Allow manual top-ups and balance replacement after losses, including depletion to zero. Preserve a separate adjustment ledger and never route live orders. No implementation during Phase 4A.
+
+Conservative, Balanced and Aggressive profiles must be evaluated on equivalent observations. Missing evidence must be explicit. Checks requiring [#4](https://github.com/rpnunez/PulseCryptoTracker/issues/4), [#8](https://github.com/rpnunez/PulseCryptoTracker/issues/8) or Phase 5B must abstain until their dependencies are validated. Keep scores distinct from win probabilities. Never promote new code based on a single profitable hour.
