@@ -31,3 +31,7 @@ The Predictions view implements read-only Kalshi discovery, countdowns, terms an
 ## Overview and Phase 3
 
 [Refresh and signal controls](docs/UPDATES.md) document the Overview configuration, row order, experimental scores, signal filters and independent liquidity checks. Keep the contract-depth display under hosted review. Validate thresholds and weights against held-out observations before making predictive claims.
+
+## Phase 4 recording
+
+[Signal history](docs/RECORDER.md) covers minute observations and settled Kalshi contracts. Replay and performance evaluation remain separate work.

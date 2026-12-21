@@ -4,6 +4,7 @@ import {Pause,Play,Activity,Star,Search,RefreshCw,Info,ChevronDown,ChevronUp,X,C
 import {loadNames,names,scan,type Row} from './scan'
 import {useAlerts} from './alerts'
 import {Predictions} from './predictions'
+import {History} from './history'
 import {Momentum} from './momentum'
 import {useConfig,useDisplay,useFrozen,Price,clock} from './config'
 import {duration} from './refresh'
@@ -25,6 +26,7 @@ function chart(r:Row){
 const source=(r:Row)=>r.v==='K'?'Kraken':'Coinbase'
 export default function Page(){
  const [rows,set]=useState<Record<string,Row>>({}),[q,search]=useState(''),[tab,choose]=useState(0),[watch,toggle]=useState(false),[stars,save]=useState<string[]>([]),[up,gain]=useState(false),[usd,unit]=useState(true),[col,sort]=useState(3),[desc,dir]=useState(true),[info,show]=useState(false),[cycle,reload]=useState(0),[now,tick]=useState(0),[state,status]=useState<Record<string,string>>({})
+ const [history,archive]=useState(false)
  const [predict,predictions]=useState(false)
  const [fast,speed]=useState(false)
  const {cfg,patch,button,panel}=useConfig()
@@ -33,7 +35,7 @@ export default function Page(){
  const options=useRef(cfg)
  options.current=cfg
  const [busy,pending]=useState(false)
- const manual=()=>{if(held)return;pending(true);reload(c=>c+1)}
+ const manual=()=>{if(held&&!history&&!predict&&!fast)return;pending(true);reload(c=>c+1)}
  const focus=useRef<(s:string)=>number>(()=>0)
  focus.current=s=>q&&matches(s)?10000:stars.includes(s)?5000:tab===1&&s in rh?2000:0
  useEffect(()=>{try{save(JSON.parse(localStorage.pulseStars||'[]'))}catch{}tick(Date.now());const t=setInterval(()=>tick(Date.now()),5000);return()=>clearInterval(t)},[])
@@ -61,16 +63,16 @@ export default function Page(){
  for(const r of filtered){const old=unique.get(r.s);if(!old||r.time>old.time||r.time===old.time&&r.hour>old.hour)unique.set(r.s,r)}
  const list=[...unique.values()].filter(r=>!up||r.change>0).sort((a,b)=>b.change-a.change)
  const leaders=list.slice(0,3)
- const alerts=useAlerts(rows,stars,h=>{hold(null);display.flush();predictions(false);speed(false);search(h.s);choose(h.v==='C'?3:2);toggle(false);gain(false)})
+ const alerts=useAlerts(rows,stars,h=>{archive(false);hold(null);display.flush();predictions(false);speed(false);search(h.s);choose(h.v==='C'?3:2);toggle(false);gain(false)})
  const val=(r:Row,i:number)=>i===8?r.relative:i>=5?(r[keys[i]] as number)*(usd?r.price:1):r[keys[i]]
  const ranked=list.slice().sort((a,b)=>{const x=val(a,col),y=val(b,col);return x===y?0:x===null?1:y===null?-1:(desc?-1:1)*(x<y?-1:x>y?1:0)})
  const sorted=useFrozen(ranked,cfg.frozen,[tab,watch,col,desc].join('/'))
  function star(s:string){const n=stars.includes(s)?stars.filter(x=>x!==s):[...stars,s];save(n);try{localStorage.pulseStars=JSON.stringify(n)}catch{}}
  const progress=held?.progress??('Coinbase '+(state.C||'connecting')+' · Kraken '+(state.K||'connecting'))
- return <>{panel}<header><div className="wrap bar"><strong><Activity size={29} strokeWidth={2.8}/>Pulse</strong><nav><button className={!watch?'on':''} onClick={()=>toggle(false)}><ChartNoAxesColumn size={17}/>Markets</button><button className={watch?'on':''} onClick={()=>toggle(true)}><Star size={16}/>Watchlist</button>{alerts.button}</nav><div className="right">{button}<small title={progress} className={unavailable?'warn':''}><i/>{unavailable?'Offline':live.length?'Scanning':'Connecting'}</small><button disabled={!!held} aria-label="Refresh markets" title="Restart scan" onClick={manual}><RefreshCw size={17}/></button><button aria-label="About the data" onClick={()=>show(true)}><Info size={18}/></button></div></div></header>
- {alerts.panel}<main className="wrap">{alerts.banner}<section><div><h1>{predict?(watch?'Starred contracts':'Prediction markets'):fast?'Momentum':watch?'Watchlist':'Market movers'}</h1><p>{predict?'Kalshi crypto contracts and order books':fast?'Compare price moves from one minute to one hour':'Top price changes over the last 15 minutes'}</p></div>{!predict&&<label><Search size={18}/><input placeholder="Search coins" aria-label="Search coins" value={q} onChange={e=>search(e.target.value)}/>{q&&<button onClick={()=>search('')}><X size={16}/></button>}</label>}</section>
- <div className="modes tabs"><button className={!fast&&!predict?'selected':''} onClick={()=>{predictions(false);speed(false)}}>Overview</button><button className={fast&&!predict?'selected':''} onClick={()=>{predictions(false);speed(true)}}><Activity size={16}/>Momentum</button><button className={predict?'selected':''} onClick={()=>predictions(true)}>Predictions</button></div>
- {predict?<Predictions rows={Object.values(rows)} cycle={cycle} stars={stars} watch={watch}/>:<>
+ return <>{panel}<header><div className="wrap bar"><strong><Activity size={29} strokeWidth={2.8}/>Pulse</strong><nav><button className={!watch?'on':''} onClick={()=>{archive(false);toggle(false)}}><ChartNoAxesColumn size={17}/>Markets</button><button className={watch?'on':''} onClick={()=>{archive(false);toggle(true)}}><Star size={16}/>Watchlist</button>{alerts.button}</nav><div className="right">{button}<small title={progress} className={unavailable?'warn':''}><i/>{unavailable?'Offline':live.length?'Scanning':'Connecting'}</small><button disabled={!!held&&!history&&!predict&&!fast} aria-label="Refresh markets" title="Restart scan" onClick={manual}><RefreshCw size={17}/></button><button aria-label="About the data" onClick={()=>show(true)}><Info size={18}/></button></div></div></header>
+ {alerts.panel}<main className="wrap">{alerts.banner}<section><div><h1>{history?'Signal history':predict?(watch?'Starred contracts':'Prediction markets'):fast?'Momentum':watch?'Watchlist':'Market movers'}</h1><p>{history?'Recorded spot signals and settled Kalshi contracts':predict?'Kalshi crypto contracts and order books':fast?'Compare price moves from one minute to one hour':'Top price changes over the last 15 minutes'}</p></div>{!history&&!predict&&<label><Search size={18}/><input placeholder="Search coins" aria-label="Search coins" value={q} onChange={e=>search(e.target.value)}/>{q&&<button onClick={()=>search('')}><X size={16}/></button>}</label>}</section>
+ <div className="modes tabs"><button className={!history&&!fast&&!predict?'selected':''} onClick={()=>{archive(false);predictions(false);speed(false)}}>Overview</button><button className={!history&&fast&&!predict?'selected':''} onClick={()=>{archive(false);predictions(false);speed(true)}}><Activity size={16}/>Momentum</button><button className={!history&&predict?'selected':''} onClick={()=>{archive(false);predictions(true)}}>Predictions</button><button className={history?'selected':''} onClick={()=>archive(true)}>History</button></div>
+ {history?<History/>:predict?<Predictions rows={Object.values(rows)} cycle={cycle} stars={stars} watch={watch}/>:<>
  {!fast&&<div className="refreshbar"><button className="unit" disabled={!!held} onClick={manual}><RefreshCw size={15} className={busy?'spin':''}/>Refresh</button><button className={held?'resume unit':'unit'} disabled={!held&&!live.length} onClick={()=>{if(held){display.flush();tick(Date.now());hold(null)}else hold({data:display.visible,at:Date.now(),progress})}}>{held?<><Play size={15}/>Resume</>:<><Pause size={15}/>Pause updates</>}</button><button role="switch" aria-checked={cfg.frozen} onClick={()=>patch({frozen:!cfg.frozen})}><b className={cfg.frozen?'switch yes':'switch'}/>Freeze rows</button><button className="interval" onClick={e=>e.currentTarget.ownerDocument.querySelector<HTMLDialogElement>('dialog.config')?.showModal()}>{duration(cfg.seconds)}</button><div className="times"><div>Last fetch <time>{clock(display.fetchTime)}</time></div><div>Last update <time>{clock(display.updateTime)}</time></div></div></div>}
  {!fast&&held&&<aside role="status">Overview paused at {clock(held.at)}. Prices and ranks are held. Scans, alerts and history continue.</aside>}
  {!fast&&cfg.frozen&&<p className="hint">Rows stay in place. New coins appear at the bottom. Select a column to reorder once.</p>}

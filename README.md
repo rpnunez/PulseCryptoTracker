@@ -6,6 +6,8 @@ Pulse is a read-only USD crypto scanner for short-term price and volume changes.
 
 See [refresh controls, frozen rows, momentum signals and liquidity checks](docs/UPDATES.md).
 
+- **History** stores reconstructed signals and Kalshi outcomes. See [recording and verification](docs/RECORDER.md).
+- **Pause updates** holds Overview values until Resume. Freeze rows holds only the order. Scanning and alerts continue in both modes.
 - **Predictions** shows open Kalshi contracts, countdowns, targets, terms and five levels of Yes and No depth. See [Phase 2](docs/PHASE-2.md) for freshness limits and outstanding live checks. See [notification readiness](docs/NOTIFICATIONS.md) for Android.
 
 - **Overview** ranks 15-minute returns using completed one-minute candles. Sort by any column, filter by exchange, search, or star a coin. Robinhood is a US availability filter dated December 19, 2026. Coinbase and Kraken supply prices.
@@ -42,8 +44,10 @@ For manual QA, compare both venues, reverse each time column, switch back to Ove
 | c257f0b | Original scanner | Source in bundle |
 | 309257d | Alerts and relative volume | [alerts.tar.gz](artifacts/alerts.tar.gz) |
 | 97b12ad | Phase 1 streaming and browser notifications | [phase1.tar.gz](artifacts/phase1.tar.gz) |
+| a66d047 | Phase 2 contracts | [phase2.tar.gz](artifacts/phase2.tar.gz) |
+| 4b6ea61 | Phase 3 signals | [phase3.tar.gz](artifacts/phase3.tar.gz) |
 
-The [Git bundle](artifacts/pulse-sites.bundle) retains the original three commit IDs. GitHub has separate descriptive commits with matching source trees. The archives contain compiled builds and their hosting manifests. Verify and restore the archived source from the repository root with Git and GNU coreutils.
+The [Git bundle](artifacts/pulse-sites.bundle) retains the Sites commit history. GitHub has separate descriptive commits with matching source trees. The archives contain compiled builds and their hosting manifests. Verify and restore the archived source from the repository root with Git and GNU coreutils.
 
 ```sh
 (cd artifacts && sha256sum -c SHA256SUMS)
