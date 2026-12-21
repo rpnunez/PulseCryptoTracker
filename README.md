@@ -46,6 +46,8 @@ For manual QA, compare both venues, reverse each time column, switch back to Ove
 | 97b12ad | Phase 1 streaming and browser notifications | [phase1.tar.gz](artifacts/phase1.tar.gz) |
 | a66d047 | Phase 2 contracts | [phase2.tar.gz](artifacts/phase2.tar.gz) |
 | 4b6ea61 | Phase 3 signals | [phase3.tar.gz](artifacts/phase3.tar.gz) |
+| 97e635c | History and Pause | [recorder-initial.tar.gz](artifacts/recorder-initial.tar.gz) |
+| cd4388c | Request pacing and retry | [recorder.tar.gz](artifacts/recorder.tar.gz) |
 
 The [Git bundle](artifacts/pulse-sites.bundle) retains the Sites commit history. GitHub has separate descriptive commits with matching source trees. The archives contain compiled builds and their hosting manifests. Verify and restore the archived source from the repository root with Git and GNU coreutils.
 
