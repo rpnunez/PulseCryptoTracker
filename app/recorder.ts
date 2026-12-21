@@ -45,11 +45,20 @@ export function snapshot(m:RecordRow,c:any):RecordRow|null{
  return [m[0],t,m[1],bid,ask]
 }
 const base='https://api.elections.kalshi.com/trade-api/v2/markets'
-async function read(url:string){
+const delay=(ms:number)=>new Promise(resolve=>setTimeout(resolve,ms))
+async function read(url:string,retry=true):Promise<any>{
  const r=await fetch(url,{signal:AbortSignal.timeout(8000),headers:{Accept:'application/json'}})
- if(!r.ok)throw Error('HTTP '+r.status)
+ if(!r.ok){
+ await r.body?.cancel()
+ if(retry&&(r.status===429||r.status>=500)){
+ await delay(1800)
+ return await read(url,false) as any
+ }
+ throw Error('HTTP '+r.status)
+ }
  return await r.json() as any
 }
+function statusOf(e:unknown){return e instanceof Error&&/^HTTP [0-9]{3}$/.test(e.message)?e.message:'(network or response error)'}
 export async function collect(end:number){
  const observations:RecordRow[]=[],outcomes:RecordRow[]=[],quotes:RecordRow[]=[],warnings:string[]=[]
  const jobs=symbols.flatMap(symbol=>[async()=>{
@@ -74,13 +83,13 @@ export async function collect(end:number){
  let found=0
  for(const m of d.markets){const row=settlement(symbol,m,end);if(row){outcomes.push(row);found++}}
  if(!found)warnings.push(symbol+' no settlements')
- }catch{warnings.push(symbol+' settlements failed')}
+ }catch(e){warnings.push(symbol+' settlements failed '+statusOf(e))}
  }])
- async function parallel(){while(jobs.length)await jobs.shift()!()}
- await Promise.all(Array.from({length:4},parallel))
+ async function parallel(){while(jobs.length){await jobs.shift()!();await delay(400)}}
+ await Promise.all(Array.from({length:2},parallel))
  const byTicker=new Map(outcomes.map(m=>[m[0],m]))
- for(let i=0;i<outcomes.length;i+=30){
- const ids=outcomes.slice(i,i+30).map(m=>m[0]).join(',')
+ for(let i=0;i<outcomes.length;i+=46){
+ const ids=outcomes.slice(i,i+46).map(m=>m[0]).join(',')
  try{
  const d=await read(base+'/candlesticks?market_tickers='+encodeURIComponent(ids)+'&start_ts='+(end-windowSeconds-1800)+'&end_ts='+end+'&period_interval=1')
  for(const market of d.markets){
@@ -88,7 +97,7 @@ export async function collect(end:number){
  if(!m)continue
  for(const c of market.candlesticks){const row=snapshot(m,c);if(row)quotes.push(row)}
  }
- }catch{warnings.push('Quote batch '+(1+i/30)+' failed')}
+ }catch(e){warnings.push('Quote batch '+(1+i/46)+' failed '+statusOf(e))}
  }
  if(quotes.length<outcomes.length*14)warnings.push('Partial contract history')
  return {observations,outcomes,quotes,warnings}
