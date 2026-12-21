@@ -53,7 +53,7 @@ export function useDisplay(data:Record<string,Row>,seconds:number,cycle:number){
  observer.observe(node,{childList:true,characterData:true,subtree:true})
  return()=>observer.disconnect()
  },[node])
- return {visible:seconds?visible:data,received,fetchTime,updateTime,attach}
+ return {flush:()=>render(latest.current),visible:seconds?visible:data,received,fetchTime,updateTime,attach}
 }
 export function useFrozen(ranked:Row[],freeze:boolean,key:string){
  const saved=useRef({key:'',order:[] as string[]})
