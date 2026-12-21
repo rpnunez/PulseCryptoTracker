@@ -1,3 +1,4 @@
+import {sample} from '../../samples'
 import {env} from 'cloudflare:workers'
 import {collect,insert} from '../../recorder'
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}})
@@ -12,7 +13,9 @@ export async function POST(req:Request){
  if(previous&&previous.id>=end&&JSON.parse(previous.report).observations>0)return reply({reused:true,minute:previous.id,...JSON.parse(previous.report)})
  const {observations,outcomes,quotes,warnings}=await collect(end)
  const recorded=Math.floor(Date.now()/1000)
- const report={observations:observations.length,outcomes:outcomes.length,quotes:quotes.length,warnings}
+ const snapshot=await sample(db).catch(()=>null)
+ if(!snapshot||(!snapshot.reused&&(!snapshot.books||!snapshot.spots)))warnings.push("Live snapshot coverage unavailable")
+ const report={snapshot,observations:observations.length,outcomes:outcomes.length,quotes:quotes.length,warnings}
  const statements=[]
  for(const [table,rows] of [['observations',observations],['quotes',quotes],['outcomes',outcomes]] as const){
  for(let i=0;i<rows.length;i+=160)statements.push(db.prepare(insert(table,rows[0].length)).bind(recorded,JSON.stringify(rows.slice(i,i+160))))
