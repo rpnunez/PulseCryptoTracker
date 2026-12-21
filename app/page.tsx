@@ -4,6 +4,7 @@ import {Pause,Play,Activity,Star,Search,RefreshCw,Info,ChevronDown,ChevronUp,X,C
 import {loadNames,names,scan,type Row} from './scan'
 import {useAlerts} from './alerts'
 import {Predictions} from './predictions'
+import {useSampler} from './capture'
 import {History} from './history'
 import {Momentum} from './momentum'
 import {useConfig,useDisplay,useFrozen,Price,clock} from './config'
@@ -30,6 +31,7 @@ export default function Page(){
  const [predict,predictions]=useState(false)
  const [fast,speed]=useState(false)
  const {cfg,patch,button,panel}=useConfig()
+ const sampler=useSampler(now>0&&cfg.sampling)
  const display=useDisplay(rows,cfg.seconds,cycle)
  const [held,hold]=useState<null|{data:typeof rows,at:number,progress:string}>(null)
  const options=useRef(cfg)
@@ -72,7 +74,7 @@ export default function Page(){
  return <>{panel}<header><div className="wrap bar"><strong><Activity size={29} strokeWidth={2.8}/>Pulse</strong><nav><button className={!watch?'on':''} onClick={()=>{archive(false);toggle(false)}}><ChartNoAxesColumn size={17}/>Markets</button><button className={watch?'on':''} onClick={()=>{archive(false);toggle(true)}}><Star size={16}/>Watchlist</button>{alerts.button}</nav><div className="right">{button}<small title={progress} className={unavailable?'warn':''}><i/>{unavailable?'Offline':live.length?'Scanning':'Connecting'}</small><button disabled={!!held&&!history&&!predict&&!fast} aria-label="Refresh markets" title="Restart scan" onClick={manual}><RefreshCw size={17}/></button><button aria-label="About the data" onClick={()=>show(true)}><Info size={18}/></button></div></div></header>
  {alerts.panel}<main className="wrap">{alerts.banner}<section><div><h1>{history?'Signal history':predict?(watch?'Starred contracts':'Prediction markets'):fast?'Momentum':watch?'Watchlist':'Market movers'}</h1><p>{history?'Recorded spot signals and settled Kalshi contracts':predict?'Kalshi crypto contracts and order books':fast?'Compare price moves from one minute to one hour':'Top price changes over the last 15 minutes'}</p></div>{!history&&!predict&&<label><Search size={18}/><input placeholder="Search coins" aria-label="Search coins" value={q} onChange={e=>search(e.target.value)}/>{q&&<button onClick={()=>search('')}><X size={16}/></button>}</label>}</section>
  <div className="modes tabs"><button className={!history&&!fast&&!predict?'selected':''} onClick={()=>{archive(false);predictions(false);speed(false)}}>Overview</button><button className={!history&&fast&&!predict?'selected':''} onClick={()=>{archive(false);predictions(false);speed(true)}}><Activity size={16}/>Momentum</button><button className={!history&&predict?'selected':''} onClick={()=>{archive(false);predictions(true)}}>Predictions</button><button className={history?'selected':''} onClick={()=>archive(true)}>History</button></div>
- {history?<History/>:predict?<Predictions rows={Object.values(rows)} cycle={cycle} stars={stars} watch={watch}/>:<>
+ {history?<History sampler={sampler}/>:predict?<Predictions rows={Object.values(rows)} cycle={cycle} stars={stars} watch={watch}/>:<>
  {!fast&&<div className="refreshbar"><button className="unit" disabled={!!held} onClick={manual}><RefreshCw size={15} className={busy?'spin':''}/>Refresh</button><button className={held?'resume unit':'unit'} disabled={!held&&!live.length} onClick={()=>{if(held){display.flush();tick(Date.now());hold(null)}else hold({data:display.visible,at:Date.now(),progress})}}>{held?<><Play size={15}/>Resume</>:<><Pause size={15}/>Pause updates</>}</button><button role="switch" aria-checked={cfg.frozen} onClick={()=>patch({frozen:!cfg.frozen})}><b className={cfg.frozen?'switch yes':'switch'}/>Freeze rows</button><button className="interval" onClick={e=>e.currentTarget.ownerDocument.querySelector<HTMLDialogElement>('dialog.config')?.showModal()}>{duration(cfg.seconds)}</button><div className="times"><div>Last fetch <time>{clock(display.fetchTime)}</time></div><div>Last update <time>{clock(display.updateTime)}</time></div></div></div>}
  {!fast&&held&&<aside role="status">Overview paused at {clock(held.at)}. Prices and ranks are held. Scans, alerts and history continue.</aside>}
  {!fast&&cfg.frozen&&<p className="hint">Rows stay in place. New coins appear at the bottom. Select a column to reorder once.</p>}

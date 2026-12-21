@@ -23,6 +23,8 @@ export function useConfig(){
  <label>Freeze row order<input type="checkbox" checked={cfg.frozen} onChange={e=>patch({frozen:e.target.checked})}/></label>
  <label>Flash price changes<input type="checkbox" checked={cfg.flash} onChange={e=>patch({flash:e.target.checked})}/></label>
  <p>Last fetch records API response receipt. Last update records a change to the displayed table. Both use local time.</p>
+ <label>Record 15s spot and depth snapshots<input type="checkbox" checked={cfg.sampling} onChange={e=>patch({sampling:e.target.checked})}/></label>
+ <p>Runs while this tab is visible, even with Overview paused. Hourly collection continues separately.</p>
  <footer><button onClick={()=>patch(defaults)}>Reset defaults</button><button className="unit" onClick={()=>modal.current?.close()}>Done</button></footer>
  </div></dialog>
  return {cfg,patch,button,panel}

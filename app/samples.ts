@@ -13,7 +13,7 @@ export const sampleSQL=`INSERT OR IGNORE INTO samples(slot,series,symbol,ticker,
  FROM json_each(?)`
 
 async function request(url:string):Promise<Packet>{
- const r=await fetch(url,{signal:AbortSignal.timeout(4000),headers:{Accept:'application/json'},cache:'no-store'})
+ const r=await fetch(url,{signal:AbortSignal.timeout(4000),headers:{Accept:'application/json'}})
  if(!r.ok){await r.body?.cancel();throw Error('Feed unavailable')}
  const data=await r.json()
  const source=Date.parse(r.headers.get('date')||''),received=Date.now()
